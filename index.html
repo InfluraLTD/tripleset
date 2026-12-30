@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Tripleset</title>
+<meta name="claude:search" content="A workout tracker for a three-session week that alternates between two sets of exercises. Start a push, pull or upper session, log kilos and reps against last time, run rest timers, swap exercises, and look back at history, personal bests and progress charts. Plate red and white with a drawn barbell that loads up. Also known as a gym log, lifting tracker or workout app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tripleset"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#bf1230">
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(barlow-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:500;src:url(barlow-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(barlow-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(condensed-700.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1312);--ink:light-dark(#1d1211,#fbf1ee);--mute:light-dark(#6d5c59,#bda7a2);--line:light-dark(#e6dbd8,#40302d);--soft:light-dark(#f7efed,#2a1e1c);--red:light-dark(#bf1230,#a80f29);--redink:light-dark(#bf1230,#ff8d98);--yel:#ffcb2e;--tick:light-dark(#fff3cc,#483a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:40px}h2{font-size:28px}h3{font-size:22px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:0 14px;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+.go{background:var(--yel);color:#1d1211}.txt{background:none;padding:0 6px;color:var(--redink)}
+.mute{color:var(--mute);font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.in{max-width:760px;margin:0 auto;padding-inline:16px}
+.band{background:var(--red);color:#fff}.band .mute{color:#ffdcdf}
+.top{padding-top:calc(20px + env(safe-area-inset-top,0px))}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:flex;background:#0003;border-radius:10px;padding:3px}.seg button{background:none;color:#fff;border-radius:7px}.seg [aria-pressed=true]{background:#fff;color:#1d1211}
+svg{display:block;width:100%}
+main{padding-block:0 120px}
+.sec{padding-block:24px}.sec>h2{margin-bottom:10px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
+nav{padding-bottom:env(safe-area-inset-bottom,0px)}nav div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-block:8px}nav button{background:none}nav [aria-current=page]{background:var(--red);color:#fff}
+</style>
+<main id="app"><div class="band"><div class="in top"><h1>Tripleset</h1><p class="mute" style="padding-bottom:24px">Loading your sessions</p></div></div></main>
+<nav aria-label="Main"><div class="in">
+<button data-a="tab" data-v="home">Sessions</button><button data-a="tab" data-v="hist">History</button><button data-a="tab" data-v="lib">Exercises</button>
+</div></nav>
+<style>
+.ses{border-top:1px solid var(--line);padding-block:18px}.ses:first-of-type{border-top:0}
+.ses ul{list-style:none;margin:10px 0 14px;padding:0}.ses li,.li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.ses li span:last-child{color:var(--mute);white-space:nowrap}
+.tag{background:var(--yel);color:#1d1211;border-radius:5px;padding:2px 8px;font-size:14px;font-weight:600;white-space:nowrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .go{flex:1}
+.bar{display:grid;grid-template-columns:88px 1fr 64px;gap:10px;align-items:center;padding:4px 0}.bar i{display:block;height:14px;background:var(--red);border-radius:3px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ex{padding-block:20px;border-bottom:1px solid var(--line)}
+.set{display:grid;grid-template-columns:44px minmax(0,1fr) 78px 66px 48px;gap:8px;align-items:center;padding:4px 16px;margin-inline:-16px}
+.set.head{color:var(--mute);font-size:14px;text-align:center}.set button{padding:0}.set input{text-align:center;font-weight:600;padding:0 4px}
+.set .pv{background:none;color:var(--mute);font-weight:500;font-size:14px;line-height:1.2}
+.set.on{background:var(--tick)}.set.on .tk{background:var(--yel);color:#1d1211}
+.rest{color:var(--mute);font-size:13px;text-align:center}.pr{color:var(--redink);font-weight:600}
+#rest{position:fixed;inset:auto 0 0;z-index:8;background:var(--yel);color:#1d1211}#rest .in{padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}#rest button{background:#0000001a}
+#rest b{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#rest i{display:block;height:5px;background:#1d1211;width:100%;transform-origin:left}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px 16px;width:min(520px,calc(100vw - 24px));max-height:85dvh;overflow:auto}dialog::backdrop{background:#1d1211b3}
+.pick{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0}.pick small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.ed{border-bottom:1px solid var(--line);padding-block:12px}.ed .acts{margin-top:8px}.ed .acts button{padding:0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-block:14px}.stats b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
+#msg{position:fixed;left:50%;translate:-50% 0;top:calc(12px + env(safe-area-inset-top,0px));z-index:20;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-weight:600;max-width:90vw}
+</style>
+<div id="rest" hidden><i></i><div class="in row"><b role="timer">0:00</b><div class="acts"><button data-a="r-">−15</button><button data-a="r+">+15</button><button data-a="rskip">Skip</button></div></div></div>
+<dialog id="dlg"></dialog><div id="msg" role="status" hidden></div>
+<script>
+{
+/* ---------- exercises: id:[name, muscle, type]  type: k=kg, b=barbell plates, w=bodyweight plus, t=time ---------- */
+const BASE={
+bbbench:['Bench Press (Barbell)','Chest','b'],bandpress:['Chest Press (Band)','Chest','w'],dbbench:['Bench Press (Dumbbell)','Chest','k'],smbench:['Bench Press (Smith Machine)','Chest','b'],incdb:['Incline Bench Press (Dumbbell)','Chest','k'],dip:['Chest Dip','Chest','w'],bandfly:['Chest Fly (Band)','Chest','w'],
+mpress:['Shoulder Press (Machine)','Shoulders','k'],smohp:['Overhead Press (Smith Machine)','Shoulders','b'],dbohp:['Seated Overhead Press (Dumbbell)','Shoulders','k'],clat:['Lateral Raise (Cable)','Shoulders','k'],dblat:['Lateral Raise (Dumbbell)','Shoulders','k'],sface:['Seated Face Pull','Shoulders','k'],cface:['Face Pull (Cable)','Shoulders','k'],revfly:['Reverse Fly (Cable)','Shoulders','k'],
+push:['Triceps Pushdown (Cable, Straight Bar)','Triceps','k'],tri:['Triceps Extension','Triceps','k'],ctri:['Triceps Extension (Cable)','Triceps','k'],
+salat:['Lat Pulldown (Single Arm)','Back','k'],lat:['Lat Pulldown (Cable)','Back','k'],row:['Seated Row (Cable)','Back','k'],wrow:['Seated Wide-Grip Row (Cable)','Back','k'],isorow:['Iso-Lateral Row (Machine)','Back','k'],sapd:['Straight Arm Metal Bar Pulldown','Back','k'],shrug:['Shrug (Smith Machine)','Back','b'],
+dbcurl:['Bicep Curl (Dumbbell)','Biceps','k'],hamc:['Hammer Curl (Cable)','Biceps','k'],hamd:['Hammer Curl (Dumbbell)','Biceps','k'],preach:['Preacher Curl (Dumbbell)','Biceps','k'],blast:['Bicep Blaster','Biceps','k'],
+crunch:['Decline Crunch','Core','w'],knee:["Knee Raise (Captain's Chair)",'Core','w'],plank:['Plank','Core','t'],legcurl:['Seated Leg Curl (Machine)','Legs','k']};
+const GROUPS=['Chest','Back','Shoulders','Triceps','Biceps','Core','Legs'];
+const T=(n,s)=>({n,x:s.split(' ').map(e=>{const[i,c]=e.split(':');return{i,c:+(c||3),r:120}})});
+const PLAN={
+w1a:T('Push','bbbench:4 bandpress:4 mpress clat push ctri'),
+w1b:T('Pull','salat row sapd sface dbcurl hamc crunch'),
+w1c:T('Upper','dbbench dip lat wrow dblat blast tri plank'),
+w2a:T('Push','incdb smohp bandfly:4 clat push tri'),
+w2b:T('Pull','salat isorow cface shrug preach hamc knee'),
+w2c:T('Upper','smbench dip wrow sapd revfly blast tri legcurl')};
+const DAY={a:'Monday',b:'Wednesday',c:'Friday'};
+/* numbers visible in the owner's own screenshots, used until a set is logged here */
+const START={bbbench:[[0,20,120],[50,5,120],[30,13,30],[30,10,120]],bandpress:[[13.75,6,30]]};
+
+/* ---------- storage: everything stays on this phone ---------- */
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let D=load('ts.docs',{});
+const keep=()=>{try{localStorage.setItem('ts.docs',JSON.stringify(D))}catch{say('Could not save. Your phone storage may be full')}};
+const put=(k,v)=>{if(v===null)delete D[k];else D[k]=v;keep()};
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const lib=()=>{const o={...BASE};for(const k in D)if(k.startsWith('ex-'))o[k]=[D[k].n,D[k].g,D[k].t];return o};
+const E=i=>lib()[i]||['Removed exercise','Core','k'];
+const tpl=k=>D['tpl-'+k]||PLAN[k];
+const logs=()=>Object.keys(D).filter(k=>k.startsWith('log-')).map(k=>({k,...D[k]})).sort((a,b)=>b.at-a.at);
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null};
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const when=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const one=(k,r)=>r>0?(r===1?k:k*(1+r/30)):0;
+const show=(i,k,r)=>{const t=E(i)[2];return t==='t'?r+' sec':(t==='w'?'+':'')+(k??0)+' kg × '+r};
+const lastOf=i=>{for(const l of logs()){const x=l.x.find(x=>x.i===i);if(x)return x.s}return null};
+const best=i=>{let k=0,o=0,r=0;for(const l of logs())for(const x of l.x)if(x.i===i)for(const s of x.s){k=Math.max(k,s.k||0);o=Math.max(o,one(s.k||0,s.r));r=Math.max(r,s.r)}return{k,o,r}};
+let mt;const say=m=>{const e=$('#msg');e.textContent=m;e.hidden=false;clearTimeout(mt);mt=setTimeout(()=>e.hidden=true,2600)};
+function rota(){
+  const L=logs().filter(l=>PLAN[l.t]);if(!L.length)return{w:'w1',done:[],next:'w1a'};
+  const w=L[0].t.slice(0,2),done=[];for(const l of L){if(l.t.slice(0,2)!==w||done.includes(l.t))break;done.push(l.t)}
+  const next=['a','b','c'].map(x=>w+x).find(k=>!done.includes(k));
+  if(next)return{w,done,next};const o=w==='w1'?'w2':'w1';return{w:o,done:[],next:o+'a'};
+}
+/* barbell: list of plate sizes on each side */
+function barbell(pl,ghost=0){
+  const P={25:[84,'#fff'],20:[84,'#2f6fd0'],15:[74,'#ffcb2e'],10:[62,'#2d8a55'],5:[46,'#fff'],2.5:[36,'#1d1211'],1.25:[28,'#d8cbc8']};
+  let s='<rect x="20" y="66" width="600" height="8" rx="4" fill="#e9d6d3"/><rect x="20" y="70" width="600" height="4" rx="2" fill="#c8aeaa"/><rect x="196" y="58" width="12" height="24" rx="3" fill="#f4e6e3"/><rect x="432" y="58" width="12" height="24" rx="3" fill="#f4e6e3"/>',o=0;
+  [...pl,...Array(ghost).fill(0)].forEach(p=>{const[h,c]=P[p]||[84,'none'],w=p&&p<5?12:p?20:20;
+    for(const x of[192-o-w,448+o])s+=`<rect x="${x}" y="${70-h*.75}" width="${w}" height="${h*1.5}" rx="5" fill="${c}" ${p?'':'stroke="#ffb3bc" stroke-width="2" stroke-dasharray="5 5"'}/>`+(p?`<rect x="${x+w-5}" y="${70-h*.75+3}" width="4" height="${h*1.5-6}" rx="2" fill="#0002"/>`:'');
+    o+=w+4});
+  return `<svg viewBox="0 0 640 140" aria-hidden="true">${s}</svg>`;
+}
+const plates=side=>{const o=[];for(const p of[25,20,15,10,5,2.5,1.25])while(side>=p-1e-6&&o.length<7){o.push(p);side-=p}return o};
+
+/* ---------- views ---------- */
+let V=load('ts.view',{tab:'home'}),wk=null,edit=null,full=false;
+const setView=v=>{V=v;save('ts.view',v);draw();scrollTo(0,0)};
+function draw(){
+  const live=D.active&&full;
+  $('nav').hidden=!!(live||edit);
+  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',false)||(b.dataset.v===V.tab&&b.setAttribute('aria-current','page')));
+  app.innerHTML=live?vLive():edit?vEdit():V.tab==='hist'?vHist():V.tab==='lib'?vLib():vHome();
+  if(live)tick();
+}
+const head=(t,sub,extra='')=>`<div class="band"><div class="in top" style="padding-bottom:20px"><h1>${t}</h1><p class="mute">${sub}</p>${extra}</div></div>`;
+const resume=()=>D.active?`<div style="background:var(--yel);color:#1d1211"><div class="in row" style="padding-block:10px"><b>${esc(D.active.n)} in progress</b><button data-a="resume" style="background:#1d1211;color:#fff">Resume</button></div></div>`:'';
+function vHome(){
+  const R=rota(),w=wk||R.w,cur=w===R.w,ks=['a','b','c'].map(x=>w+x),g={};
+  let tot=0;ks.forEach(k=>tpl(k).x.forEach(x=>{const m=E(x.i)[1];g[m]=(g[m]||0)+x.c;tot+=x.c}));const mx=Math.max(1,...Object.values(g));
+  return `<div class="band"><div class="in top"><div class="row"><h1>Tripleset</h1><div class="seg" role="group" aria-label="Week">${['w1','w2'].map(x=>`<button data-a="wk" data-v="${x}" aria-pressed="${x===w}">Week ${x[1]}</button>`).join('')}</div></div>
+  <p class="mute">${cur?`${R.done.length} of 3 sessions done. Next up: ${esc(tpl(R.next).n)}.`:'Your other week. It comes round after this one.'}</p>
+  ${barbell(Array(cur?R.done.length:0).fill(25),3-(cur?R.done.length:0))}</div></div>${resume()}
+  <div class="in"><div class="sec">${ks.map(k=>{const t=tpl(k),l=logs().find(l=>l.t===k),dn=cur&&R.done.includes(k);
+    return `<section class="ses"><div class="row"><h2>${esc(t.n)}</h2>${dn?'<span class="tag">Done</span>':cur&&k===R.next?'<span class="tag">Next</span>':''}</div><p class="mute">${DAY[k[2]]}, or any day that suits. ${t.x.reduce((a,x)=>a+x.c,0)} sets. ${l?'Last done '+when(l.at):'Not logged yet'}</p>
+    <ul>${t.x.map(x=>`<li><span>${esc(E(x.i)[0])}</span><span>${x.c} sets</span></li>`).join('')}</ul>
+    <div class="acts"><button class="go" data-a="start" data-k="${k}">Start ${esc(t.n.toLowerCase())}</button><button data-a="edit" data-k="${k}">Edit</button></div></section>`}).join('')}</div>
+  <section class="sec" style="border-top:1px solid var(--line)"><h2>${tot} sets across the week</h2>${GROUPS.filter(m=>g[m]).map(m=>`<div class="bar"><span>${m}</span><div><i style="width:${g[m]/mx*100}%"></i></div><span>${g[m]} sets</span></div>`).join('')}</section>
+  <div class="acts"><button data-a="blank">Start an empty session</button></div><section class="sec" style="border-top:1px solid var(--line);margin-top:24px"><h2>Backup</h2><p class="mute" style="padding-bottom:12px">Your workouts live only on this phone. ${D.backup?'Last backup '+when(D.backup.at)+'.':'No backup made yet.'}</p><div class="acts"><button data-a="backup">Save a backup</button><button data-a="restore">Restore</button></div><input type="file" id="file" accept=".json,application/json" hidden></section></div>`;
+}
+function vEdit(){
+  const t=edit.t;return head('Edit '+esc(t.n.toLowerCase()),`Week ${edit.k[1]}, ${DAY[edit.k[2]]}`)+`<div class="in">${t.x.map((x,j)=>`<div class="ed"><h3>${esc(E(x.i)[0])}</h3>
+  <div class="acts" style="align-items:center"><button data-a="e-" data-j="${j}" aria-label="One set fewer">−</button><span>${x.c} sets</span><button data-a="e+" data-j="${j}" aria-label="One more set">+</button><button data-a="erest" data-j="${j}">Rest ${mmss(x.r)}</button></div>
+  <div class="acts"><button data-a="eup" data-j="${j}" ${j?'':'disabled'}>Up</button><button data-a="edn" data-j="${j}" ${j<t.x.length-1?'':'disabled'}>Down</button><button data-a="eswap" data-j="${j}">Swap</button><button data-a="edel" data-j="${j}">Remove</button></div></div>`).join('')}
+  <div class="acts" style="padding-block:16px"><button data-a="eadd">Add exercise</button><button data-a="ereset">Back to original</button></div>
+  <div class="acts"><button data-a="ecancel">Cancel</button><button class="go" data-a="esave">Save changes</button></div></div>`;
+}
+function vLive(){
+  const A=D.active,bx=A.x.find(x=>E(x.i)[2]==='b'&&x.s.some(s=>!s.d)),bs=bx?.s.find(s=>!s.d);
+  return `<div class="band"><div class="in top"><div class="row"><button data-a="min" style="color:#1d1211;background:#fff">Back</button><b id="el" style="font-variant-numeric:tabular-nums">0:00</b><button class="go" data-a="finish">Finish</button></div><h1 style="padding-top:14px">${esc(A.n)}</h1><p class="mute" id="pltxt"></p><div id="plbar">${barbell([])}</div></div></div>
+  <div class="in">${A.x.map((x,j)=>{const e=E(x.i),pv=lastOf(x.i),st=START[x.i];return `<section class="ex"><div class="row"><h3>${esc(e[0])}</h3><button data-a="xmenu" data-j="${j}">Options</button></div>
+  ${x.note?`<p class="mute">${esc(x.note)}</p>`:''}
+  <div class="set head"><span>Set</span><span>Last time</span><span>${e[2]==='t'?'':e[2]==='w'?'+kg':'kg'}</span><span>${e[2]==='t'?'Secs':'Reps'}</span><span>Done</span></div>
+  ${x.s.map((s,q)=>{const p=pv?pv[q]:st?.[q]&&{k:st[q][0],r:st[q][1]};return `<div class="set ${s.d?'on':''}" data-j="${j}" data-q="${q}"><button data-a="warm" aria-label="Set ${q+1}, tap to mark as warm-up">${s.w?'W':q+1}</button><button class="pv" data-a="fill" ${p?'':'disabled'}>${p?show(x.i,p.k,p.r):'No record'}</button>
+  ${e[2]==='t'?'<span></span>':`<input inputmode="decimal" id="k${j}-${q}" data-f="k" aria-label="Kilos, set ${q+1}" value="${esc(s.k??'')}">`}<input inputmode="numeric" id="r${j}-${q}" data-f="r" aria-label="${e[2]==='t'?'Seconds':'Reps'}, set ${q+1}" value="${esc(s.r??'')}"><button class="tk" data-a="tick" aria-pressed="${!!s.d}" aria-label="Set ${q+1} done">✓</button></div><div class="rest">${s.pr?'<span class="pr">Personal best</span> · ':''}rest ${mmss(s.t??x.r)}</div>`}).join('')}
+  <div class="acts" style="margin-top:10px"><button data-a="addset" data-j="${j}" style="flex:1">Add set</button></div></section>`}).join('')}
+  <div class="acts" style="padding-block:20px"><button data-a="xadd" style="flex:1">Add exercise</button><button data-a="cancel">Cancel session</button></div></div>`;
+}
+function paintBar(j,q){
+  const A=D.active;if(!A)return;let x,s;
+  if(j!=null){x=A.x[j];s=x?.s[q]}else{x=A.x.find(x=>E(x.i)[2]==='b'&&x.s.some(s=>!s.d));s=x?.s.find(s=>!s.d)}
+  const b=$('#plbar'),t=$('#pltxt');if(!b||!t)return;
+  if(!x||E(x.i)[2]!=='b'||!s){t.textContent=A.x.flatMap(x=>x.s).filter(s=>s.d).length+' of '+A.x.flatMap(x=>x.s).length+' sets done';if(j==null)b.innerHTML=barbell([]);return}
+  const k=num(s.k)||0;t.textContent=E(x.i)[0]+': '+(k?k/2+' kg of plates each side':'empty bar');b.innerHTML=barbell(plates(k/2));
+}
+function vHist(){
+  const L=logs();return head('History',L.length?`${L.length} session${L.length>1?'s':''} logged`:'Every session you finish lands here')+resume()+`<div class="in">${L.length?L.slice(0,V.more||30).map(l=>`<section class="ses"><div class="row"><h2>${esc(l.n)}</h2><span class="mute">${when(l.at)}</span></div><p class="mute">${l.t?'Week '+l.t[1]+'. ':''}${Math.round(l.sec/60)} min, ${l.x.reduce((a,x)=>a+x.s.length,0)} sets, ${Math.round(l.x.reduce((a,x)=>a+x.s.reduce((b,s)=>b+(s.k||0)*(E(x.i)[2]==='t'?0:s.r),0),0)).toLocaleString('en-GB')} kg lifted</p>
+  <ul>${l.x.map(x=>{const t=x.s.reduce((a,b)=>one(b.k||0,b.r)>one(a.k||0,a.r)?b:a);return `<li><span>${x.s.length} × ${esc(E(x.i)[0])}</span><span>${show(x.i,t.k,t.r)}</span></li>`}).join('')}</ul><div class="acts"><button data-a="again" data-k="${l.k}">Do again</button><button data-a="dellog" data-k="${l.k}">Delete</button></div></section>`).join('')+(L.length>(V.more||30)?'<button data-a="more">Show more</button>':''):`<div class="sec"><h2>Nothing logged yet</h2><p style="padding-block:8px 16px">Finish a session and you'll see its sets, best lifts and total weight here.</p><button class="go" data-a="tab" data-v="home">Pick a session</button></div>`}</div>`;
+}
+function rows(q,g,act){q=q.toLowerCase();const L=lib();return Object.keys(L).filter(i=>(!g||L[i][1]===g)&&L[i][0].toLowerCase().includes(q)).sort((a,b)=>L[a][0].localeCompare(L[b][0])).map(i=>`<button class="pick" data-a="${act}" data-i="${i}">${esc(L[i][0])}<small>${esc(L[i][1])}</small></button>`).join('')||'<p style="padding-block:16px">No match. You can create it below.</p>'}
+const finder=(act)=>`<div class="row" style="padding-block:16px 8px"><input id="q" placeholder="Search" aria-label="Search exercises" data-act="${act}"><select id="g" aria-label="Muscle" data-act="${act}"><option value="">All muscles</option>${GROUPS.map(g=>`<option>${g}</option>`).join('')}</select></div><div id="found">${rows('','',act)}</div>`;
+const maker=`<details style="padding-block:16px"><summary style="padding-block:10px;font-weight:600;cursor:pointer">Create an exercise</summary><div style="display:grid;gap:10px;padding-top:8px"><input id="nn" placeholder="Name" aria-label="Name"><select id="ng" aria-label="Muscle for new exercise">${GROUPS.map(g=>`<option>${g}</option>`).join('')}</select><select id="nt" aria-label="How it is measured"><option value="k">Kilos and reps</option><option value="b">Barbell with plates</option><option value="w">Bodyweight plus kilos</option><option value="t">Time</option></select><button class="go" data-a="mk">Create</button></div></details>`;
+const vLib=()=>head('Exercises','Tap one for your bests and progress')+resume()+`<div class="in">${finder('info')}${maker}</div>`;
+function info(i){
+  const e=E(i),b=best(i),H=logs().filter(l=>l.x.some(x=>x.i===i)).map(l=>({at:l.at,s:l.x.find(x=>x.i===i).s})),tm=e[2]==='t';
+  const val=h=>Math.max(...h.s.map(s=>tm||!b.k?s.r:one(s.k||0,s.r))),pts=H.slice(0,20).reverse().map(val);let c='';
+  if(pts.length>1){const mx=Math.max(...pts),mn=Math.min(...pts),X=j=>14+j*(412/(pts.length-1)),Y=v=>120-(v-mn)/((mx-mn)||1)*90;
+    c=`<h3 style="padding-top:8px">${tm?'Longest hold':b.k?'Estimated one-rep max':'Best reps'} over time</h3><svg viewBox="0 0 440 150" role="img" aria-label="From ${pts[0].toFixed(1)} to ${pts.at(-1).toFixed(1)}"><path d="M${pts.map((v,j)=>X(j)+' '+Y(v)).join('L')}" fill="none" stroke="var(--redink)" stroke-width="4" stroke-linejoin="round"/>${pts.map((v,j)=>`<circle cx="${X(j)}" cy="${Y(v)}" r="5" fill="var(--redink)"/>`).join('')}<text x="8" y="146" font-size="15" fill="var(--mute)">${+pts[0].toFixed(1)}</text><text x="432" y="146" text-anchor="end" font-size="15" fill="var(--mute)">${+pts.at(-1).toFixed(1)}</text></svg>`}
+  open(`<h2>${esc(e[0])}</h2><p class="mute">${esc(e[1])}</p>${H.length?`<div class="stats"><div><b>${tm?b.r+' s':b.k+' kg'}</b><span class="mute">${tm?'Longest':'Heaviest'}</span></div><div><b>${tm?H.length:Math.round(b.o)+' kg'}</b><span class="mute">${tm?'Sessions':'Est. one-rep max'}</span></div><div><b>${b.r}</b><span class="mute">${tm?'Best seconds':'Most reps'}</span></div></div>${c}${H.slice(0,8).map(h=>`<div class="li"><span>${when(h.at)}</span><span style="text-align:right">${h.s.map(s=>show(i,s.k,s.r)).join('<br>')}</span></div>`).join('')}`:`<p style="padding-block:14px">${START[i]?'Last time: '+START[i].map(s=>show(i,s[0],s[1])).join(', ')+'. ':''}Log it once and your bests will show here, with a chart from the second session.</p>`}<div class="acts" style="padding-top:12px"><button data-a="close" style="flex:1">Close</button>${i.startsWith('ex-')?`<button data-a="delex" data-i="${i}">Delete exercise</button>`:''}</div>`);
+}
+const open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+let yes=null;const ask=(h,p,b,f)=>{yes=f;open(`<h2>${h}</h2><p style="padding-block:10px 16px">${p}</p><div class="acts"><button data-a="close" style="flex:1">Go back</button><button class="go" data-a="yes">${b}</button></div>`)};
+let picked=null;const choose=(t,f)=>{picked=f;open(`<div class="row"><h2>${t}</h2><button data-a="close">Close</button></div>${finder('chosen')}${maker}`)};
+
+/* ---------- workout ---------- */
+const mkEx=(i,c,r)=>{const p=lastOf(i),st=START[i];return{i,r,s:Array.from({length:c},(_,q)=>{const a=p?(p[q]||p.at(-1)):st&&st[q]?{k:st[q][0],r:st[q][1],t:st[q][2]}:{};return{k:a.k??null,r:a.r??null,t:(st&&st[q]?.[2])??r,w:!!p?.[q]?.w,d:false}})}};
+const start=(t,n,x)=>{const go=()=>{put('active',{t,n,at:Date.now(),x});full=true;stopRest();draw();scrollTo(0,0)};D.active?ask('Start a new session?','This replaces the one in progress, and its sets won\'t be saved.','Start new',go):go()};
+const act=f=>{const A=structuredClone(D.active);f(A);put('active',A)};
+let R=load('ts.rest',null),ac=null;
+const stopRest=()=>{R=null;save('ts.rest',null);$('#rest').hidden=true};
+const beep=()=>{try{for(const t of[0,.25,.5]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15)}}catch{}};
+function tick(){
+  const el=$('#el');if(el&&D.active){const s=(Date.now()-D.active.at)/1000;el.textContent=s>3600?Math.floor(s/3600)+':'+mmss(s%3600).padStart(5,'0'):mmss(s)}
+  const b=$('#rest');if(!R||!D.active){b.hidden=true;return}
+  const l=(R.end-Date.now())/1000;if(l<=0){if(l>-3){beep();say('Rest over')}stopRest();return}
+  b.hidden=false;b.querySelector('b').textContent=mmss(Math.ceil(l));b.querySelector('i').style.transform=`scaleX(${Math.min(1,l/R.len)})`;
+}
+setInterval(tick,250);
+function finish(){
+  const A=D.active,x=A.x.map(x=>({i:x.i,...(x.note?{note:x.note}:{}),s:x.s.filter(s=>s.d).map(s=>({k:s.k,r:s.r,...(s.w?{w:true}:{}),...(s.pr?{pr:true}:{})}))})).filter(x=>x.s.length);
+  const done=x.reduce((a,x)=>a+x.s.length,0),all=A.x.reduce((a,x)=>a+x.s.length,0);
+  if(!done)return ask('No sets ticked yet','Tick the sets you did, or cancel the session.','Cancel session',drop);
+  ask('Finish session?',done<all?`${done} of ${all} sets are ticked. Only ticked sets get saved.`:`All ${all} sets done. Nice work.`,'Finish',()=>{const n=Date.now();put('log-'+n,{t:A.t,n:A.n,at:n,sec:Math.round((n-A.at)/1000),x});put('active',null);full=false;wk=null;stopRest();dlg.close();setView({tab:'hist'});say('Session saved')});
+}
+const drop=()=>{put('active',null);full=false;stopRest();dlg.close();draw()};
+
+/* ---------- events ---------- */
+const H={
+backup:async()=>{const n=Date.now(),{active,...rest}=D,d=new Date(n),name=`tripleset-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,f=new File([JSON.stringify({app:'tripleset',v:1,docs:rest})],name,{type:'application/json'});
+  try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}put('backup',{at:n});draw();say('Backup created')}catch(e){if(e.name!=='AbortError')say('Backup did not work')}},
+restore:()=>$('#file').click(),
+tab:d=>{edit=null;setView({tab:d.v})},wk:d=>{wk=d.v;draw()},more:()=>{V.more=(V.more||30)+30;draw()},
+start:d=>{const t=tpl(d.k);start(d.k,t.n,t.x.map(x=>mkEx(x.i,x.c,x.r)))},blank:()=>start(null,'Free session',[]),
+again:d=>{const l=D[d.k];start(l.t,l.n,l.x.map(x=>mkEx(x.i,x.s.length,120)))},
+dellog:d=>ask('Delete this session?','Its sets come out of your bests and charts too.','Delete',()=>{put(d.k,null);dlg.close();draw()}),
+resume:()=>{full=true;draw();scrollTo(0,0)},min:()=>{full=false;draw();scrollTo(0,0)},finish,cancel:()=>ask('Cancel this session?','Nothing from it will be saved.','Cancel session',drop),
+edit:d=>{edit={k:d.k,t:structuredClone(tpl(d.k))};draw();scrollTo(0,0)},ecancel:()=>{edit=null;draw()},esave:()=>{if(!edit.t.x.length)return say('Add at least one exercise');put('tpl-'+edit.k,edit.t);edit=null;draw();scrollTo(0,0);say('Changes saved')},
+ereset:()=>{edit.t=structuredClone(PLAN[edit.k]);draw()},'e-':d=>{const x=edit.t.x[d.j];x.c=Math.max(1,x.c-1);draw()},'e+':d=>{const x=edit.t.x[d.j];x.c=Math.min(12,x.c+1);draw()},
+erest:d=>{const o=[30,60,90,120,180],x=edit.t.x[d.j];x.r=o[(o.indexOf(x.r)+1)%o.length];draw()},
+eup:d=>{const x=edit.t.x,j=+d.j;[x[j-1],x[j]]=[x[j],x[j-1]];draw()},edn:d=>{const x=edit.t.x,j=+d.j;[x[j+1],x[j]]=[x[j],x[j+1]];draw()},
+edel:d=>{edit.t.x.splice(+d.j,1);draw()},eswap:d=>choose('Swap for',i=>{edit.t.x[d.j].i=i}),eadd:()=>choose('Add exercise',i=>{edit.t.x.push({i,c:3,r:120})}),
+xadd:()=>choose('Add exercise',i=>act(A=>{A.x.push(mkEx(i,3,120))})),
+xmenu:d=>{const x=D.active.x[d.j];open(`<h2>${esc(E(x.i)[0])}</h2><label style="display:block;padding-block:12px">Note<input id="note" data-j="${d.j}" value="${esc(x.note||'')}"></label><div style="display:grid;gap:8px"><button data-a="xswap" data-j="${d.j}">Swap exercise</button><button data-a="xless" data-j="${d.j}">Remove last set</button><button data-a="xrest" data-j="${d.j}">Rest between sets: ${mmss(x.r)}</button><button data-a="info" data-i="${esc(x.i)}">Bests and progress</button><button data-a="xdel" data-j="${d.j}">Remove exercise</button><button class="go" data-a="closed">Done</button></div>`)},
+closed:()=>{dlg.close();draw()},
+xswap:d=>choose('Swap for',i=>act(A=>{const x=A.x[d.j];A.x[d.j]=mkEx(i,x.s.length,x.r)})),xless:d=>{act(A=>{if(A.x[d.j].s.length>1)A.x[d.j].s.pop()});dlg.close();draw()},
+xrest:d=>{const o=[30,60,90,120,180];act(A=>{const x=A.x[d.j];x.r=o[(o.indexOf(x.r)+1)%o.length];x.s.forEach(s=>s.t=x.r)});H.xmenu(d)},xdel:d=>{act(A=>{A.x.splice(+d.j,1)});dlg.close();draw()},
+addset:d=>{act(A=>{const x=A.x[d.j],l=x.s.at(-1)||{};x.s.push({k:l.k??null,r:l.r??null,t:x.r,w:false,d:false})});draw()},
+warm:(d,b)=>{const{j,q}=b.closest('.set').dataset;act(A=>{const s=A.x[j].s[q];s.w=!s.w});draw()},
+fill:(d,b)=>{const{j,q}=b.closest('.set').dataset;act(A=>{const x=A.x[j],p=lastOf(x.i)?.[q]||(START[x.i]?.[q]&&{k:START[x.i][q][0],r:START[x.i][q][1]});if(p){x.s[q].k=p.k;x.s[q].r=p.r}});draw()},
+tick:(d,b)=>{const{j,q}=b.closest('.set').dataset;const x=D.active.x[j],s=x.s[q],ty=E(x.i)[2];
+  if(!s.d&&!num(s.r)){$(`#r${j}-${q}`).focus();return say(ty==='t'?'Add your seconds first':'Add your reps first')}
+  if(!s.d&&ty==='k'&&num(s.k)==null){$(`#k${j}-${q}`).focus();return say('Add the weight first')}
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  const pb=best(x.i);act(A=>{const s=A.x[j].s[q];s.d=!s.d;s.k=num(s.k)??(ty==='t'?null:0);s.r=num(s.r);
+    const prior=Math.max(pb.o,...A.x[j].s.filter((z,m)=>z.d&&m!=q).map(z=>one(z.k||0,z.r)));
+    s.pr=s.d&&!s.w&&pb.r>0&&(ty==='t'?s.r>pb.r:s.k>0&&one(s.k,s.r)>prior+.01)});
+  if(D.active.x[j].s[q].d){const t=s.t??x.r;R={end:Date.now()+t*1000,len:t};save('ts.rest',R)}else stopRest();draw()},
+'r-':()=>{if(R){R.end-=15000;save('ts.rest',R);if(R.end<=Date.now())stopRest();tick()}},'r+':()=>{if(R){R.end+=15000;R.len+=15;save('ts.rest',R);tick()}},rskip:stopRest,
+info:d=>info(d.i),chosen:d=>{const f=picked;picked=null;f?.(d.i);dlg.close();draw()},close:()=>dlg.close(),yes:()=>{const f=yes;yes=null;dlg.close();f?.()},
+mk:()=>{const n=$('#nn').value.trim();if(!n)return say('Give it a name');const i='ex-'+Date.now();put(i,{n:n.slice(0,80),g:$('#ng').value,t:$('#nt').value});if(dlg.open&&picked)H.chosen({i});else{draw();say('Exercise created')}},
+delex:d=>ask('Delete this exercise?','Sessions you logged with it stay in your history.','Delete',()=>{put(d.i,null);dlg.close();draw()})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)H[b.dataset.a]?.(b.dataset,b)});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.f){const{j,q}=t.closest('.set').dataset;act(A=>{A.x[j].s[q][t.dataset.f]=num(t.value)});paintBar(+j,+q)}
+  else if(t.id==='q'||t.id==='g')$('#found').innerHTML=rows($('#q').value,$('#g').value,t.dataset.act);
+  else if(t.id==='note')act(A=>{A.x[t.dataset.j].note=t.value.slice(0,200)})});
+document.addEventListener('change',async e=>{if(e.target.id!=='file'||!e.target.files[0])return;
+  try{const b=JSON.parse(await e.target.files[0].text());if(b.app!=='tripleset'||!b.docs||typeof b.docs!=='object')throw 0;
+    ask('Restore this backup?',`It adds ${Object.keys(b.docs).filter(k=>k.startsWith('log-')).length} logged sessions and your saved edits. Sessions already here stay.`,'Restore',()=>{D={...D,...b.docs};keep();draw();say('Backup restored')})}catch{say('That is not a Tripleset backup')}});
+document.addEventListener('focusin',e=>{if(e.target.dataset?.f){e.target.select();const{j,q}=e.target.closest('.set').dataset;paintBar(+j,+q)}});
+dlg.addEventListener('close',()=>{if(full&&D.active)draw()});
+const d0=draw;draw=function(){d0();if(full&&D.active)paintBar()};
+full=!!D.active;draw();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
